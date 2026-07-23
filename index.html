@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Parason reveals subtask and trial parallelism in LLM reasoning, reducing reasoning latency while maintaining competitive accuracy.">
+  <title>Parason | Parallel LLM Reasoning</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="Parason home">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span>Parason</span>
+    </a>
+    <nav class="site-nav" aria-label="Primary navigation">
+      <a href="#idea">Idea</a>
+      <a href="#method">Method</a>
+      <a href="#results">Results</a>
+    </nav>
+    <a class="paper-link" href="main.pdf" target="_blank" rel="noreferrer">Read paper</a>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="hero-copy page-width">
+        <p class="eyebrow">NeurIPS 2026 submission</p>
+        <h1 id="hero-title">Parason</h1>
+        <p class="hero-deck">Revealing subtask and trial parallelism in LLM reasoning.</p>
+        <p class="hero-summary">Turn long sequential traces into executable parallel programs, then train the model to balance correctness, search, and wall-clock latency.</p>
+        <div class="hero-actions">
+          <a class="button button-dark" href="main.pdf" target="_blank" rel="noreferrer">Read the paper</a>
+          <a class="button button-light" href="#idea">Explore the idea</a>
+        </div>
+      </div>
+
+      <figure class="hero-visual">
+        <img src="assets/parallelism-overview.png" alt="Comparison of subtask parallelism, where every branch is required, and trial parallelism, where alternative attempts search for a successful result.">
+        <figcaption>
+          <span class="caption-blue">AND: collect every subtask</span>
+          <span class="caption-green">OR: explore competing trials</span>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class="stat-band" aria-label="Headline results">
+      <div class="stat-grid page-width">
+        <div class="stat">
+          <strong>1.7x</strong>
+          <span>average acceleration</span>
+        </div>
+        <div class="stat">
+          <strong>65.5%</strong>
+          <span>trial share on HLE, DeepSeek-V4</span>
+        </div>
+        <div class="stat">
+          <strong>4x</strong>
+          <span>lower budget for matched accuracy</span>
+        </div>
+        <div class="stat">
+          <strong>98.8%</strong>
+          <span>parallel trigger ratio at best setting</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section taxonomy" id="idea" aria-labelledby="idea-title">
+      <div class="page-width">
+        <div class="section-intro">
+          <p class="eyebrow">The missing taxonomy</p>
+          <h2 id="idea-title">Not every parallel branch means the same thing.</h2>
+          <p>Parason separates reasoning that divides known work from reasoning that explores uncertainty. The distinction changes how branches are trained, executed, and merged.</p>
+        </div>
+
+        <div class="mode-switch" role="group" aria-label="Parallelism type">
+          <button type="button" data-mode-button="subtask" aria-pressed="false">Subtask</button>
+          <button type="button" data-mode-button="trial" aria-pressed="true">Trial</button>
+        </div>
+
+        <div class="mode-layout" data-mode-panel data-mode="trial">
+          <div class="mode-copy" aria-live="polite">
+            <p class="mode-label" data-mode-label>OR branches</p>
+            <h3 data-mode-title>Trial parallelism</h3>
+            <p data-mode-description>Launch competing attempts when the right route is unknown. One useful path can unlock the answer, while failed attempts still inform the final synthesis.</p>
+            <ul data-mode-list>
+              <li>Unknown solution path</li>
+              <li>Alternative hypotheses</li>
+              <li>Exploration is merged into context</li>
+            </ul>
+            <button class="replay-button" type="button" data-replay>Replay branches</button>
+          </div>
+
+          <div class="branch-demo" aria-label="Animated parallel reasoning example">
+            <div class="demo-root" data-demo-root>Find the correct key</div>
+            <div class="branch-row" data-branch-row data-count="5">
+              <div class="branch-node">
+                <span data-branch-title>Idea 1</span>
+                <small data-branch-body>Key 21415</small>
+                <b data-branch-status>failed</b>
+              </div>
+              <div class="branch-node">
+                <span data-branch-title>Idea 2</span>
+                <small data-branch-body>Key 27182</small>
+                <b data-branch-status>failed</b>
+              </div>
+              <div class="branch-node">
+                <span data-branch-title>Idea 3</span>
+                <small data-branch-body>Key 16180</small>
+                <b data-branch-status>failed</b>
+              </div>
+              <div class="branch-node">
+                <span data-branch-title>Idea 4</span>
+                <small data-branch-body>Key 42424</small>
+                <b data-branch-status>failed</b>
+              </div>
+              <div class="branch-node">
+                <span data-branch-title>Idea 5</span>
+                <small data-branch-body>Key 12345</small>
+                <b data-branch-status>works</b>
+              </div>
+            </div>
+            <div class="demo-result" data-demo-result>OR: one successful route</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section finding-band" aria-labelledby="finding-title">
+      <div class="page-width finding-layout">
+        <div>
+          <p class="eyebrow">What the traces reveal</p>
+          <h2 id="finding-title">Trial parallelism grows with difficulty.</h2>
+        </div>
+        <p>Across every model studied on Humanity's Last Exam, more than half of the parallelizable steps are speculative trials. Hard reasoning is not only about decomposition. It is also about trying, rejecting, and refining uncertain paths.</p>
+        <div class="share-visual" aria-label="DeepSeek-V4 parallelism share on HLE: 34.5 percent subtask and 65.5 percent trial">
+          <div class="share-bar">
+            <span class="share-subtask" style="width:34.5%"></span>
+            <span class="share-trial" style="width:65.5%"></span>
+          </div>
+          <div class="share-labels">
+            <span><i class="dot blue"></i>34.5% subtask</span>
+            <span><i class="dot green"></i>65.5% trial</span>
+          </div>
+          <small>DeepSeek-V4 reasoning steps on HLE</small>
+        </div>
+      </div>
+    </section>
+
+    <section class="section method" id="method" aria-labelledby="method-title">
+      <div class="page-width">
+        <div class="section-intro method-intro">
+          <p class="eyebrow">Training and systems co-design</p>
+          <h2 id="method-title">From a sequential trace to an executable parallel program.</h2>
+          <p>The same structured contract connects data curation, reinforcement learning, and inference-time dispatch.</p>
+        </div>
+
+        <ol class="pipeline">
+          <li>
+            <span>01</span>
+            <h3>Reveal</h3>
+            <p>Label existing reasoning stages as required subtasks or speculative trials.</p>
+          </li>
+          <li>
+            <span>02</span>
+            <h3>Structure</h3>
+            <p>Encode branches with a context-free grammar that stays valid and engine-parseable.</p>
+          </li>
+          <li>
+            <span>03</span>
+            <h3>Optimize</h3>
+            <p>Use PA-GRPO to reward correctness, shorter critical paths, and useful branch types.</p>
+          </li>
+          <li>
+            <span>04</span>
+            <h3>Execute</h3>
+            <p>Dispatch each branch as a tool call, run workers concurrently, and merge their outputs.</p>
+          </li>
+        </ol>
+
+        <div class="contract-layout">
+          <div class="code-tool" aria-label="Example Parason grammar">
+            <div class="code-toolbar">
+              <span>parallel_trace.parason</span>
+              <span>CFG valid</span>
+            </div>
+            <pre><code>&lt;Parallel&gt;
+  &lt;Outlines&gt;
+    &lt;Trial&gt;factorization&lt;/Trial&gt;
+    &lt;Trial&gt;modular arithmetic&lt;/Trial&gt;
+    &lt;Trial&gt;constructive search&lt;/Trial&gt;
+  &lt;/Outlines&gt;
+  &lt;Thread&gt;Try factorization.&lt;/Thread&gt;
+  &lt;Thread&gt;Test modular arithmetic.&lt;/Thread&gt;
+  &lt;Thread&gt;Run constructive search.&lt;/Thread&gt;
+&lt;/Parallel&gt;</code></pre>
+          </div>
+
+          <div class="runtime-flow">
+            <p class="eyebrow">Runtime contract</p>
+            <h3>Minimal engine changes.</h3>
+            <p>XGrammar enforces valid tags. SGLang decodes normally until a parallel region appears, dispatches independent workers, then returns each thread to the main trajectory.</p>
+            <div class="flow-line" aria-label="Decode, parse, dispatch, merge">
+              <span>Decode</span><i></i><span>Parse</span><i></i><span>Dispatch</span><i></i><span>Merge</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section results" id="results" aria-labelledby="results-title">
+      <div class="page-width">
+        <div class="section-intro">
+          <p class="eyebrow">Results</p>
+          <h2 id="results-title">More accuracy when latency is tight.</h2>
+          <p>Parason moves useful work into parallel branches, so the longest generation path grows more slowly than the total reasoning trace.</p>
+        </div>
+
+        <div class="chart-layout">
+          <figure class="result-chart budget-table-wrap">
+            <table class="budget-table">
+              <thead>
+                <tr>
+                  <th rowspan="2" scope="col">Model</th>
+                  <th colspan="4" scope="colgroup">AIME24 Accuracy (%)</th>
+                </tr>
+                <tr>
+                  <th scope="col">B=2,048</th>
+                  <th scope="col">B=8,192</th>
+                  <th scope="col">B=16,384</th>
+                  <th scope="col">B=24,576</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">SFT only</th>
+                  <td>16.8</td>
+                  <td>41.8</td>
+                  <td>66.8</td>
+                  <td>70.2</td>
+                </tr>
+                <tr>
+                  <th scope="row">PA-GRPO (β<sub>subtask</sub> = 0.025)</th>
+                  <td>16.7<sub class="delta negative">−0.10</sub></td>
+                  <td>45.2<sub class="delta positive">+3.40</sub></td>
+                  <td>68.0<sub class="delta positive">+1.20</sub></td>
+                  <td>73.2<sub class="delta positive">+3.00</sub></td>
+                </tr>
+                <tr>
+                  <th scope="row">PA-GRPO (β<sub>subtask</sub> = 0.050)</th>
+                  <td>26.8<sub class="delta positive">+10.00</sub></td>
+                  <td>60.0<sub class="delta positive">+18.20</sub></td>
+                  <td>72.2<sub class="delta positive">+5.40</sub></td>
+                  <td>74.8<sub class="delta positive">+4.60</sub></td>
+                </tr>
+                <tr>
+                  <th scope="row">PA-GRPO (β<sub>subtask</sub> = 0.100)</th>
+                  <td class="best">34.7<sub class="delta positive">+17.90</sub></td>
+                  <td class="best">60.3<sub class="delta positive">+18.50</sub></td>
+                  <td class="best">74.4<sub class="delta positive">+7.60</sub></td>
+                  <td class="best">75.7<sub class="delta positive">+5.50</sub></td>
+                </tr>
+              </tbody>
+            </table>
+            <figcaption>AIME24 accuracy under longest-path token budgets. Subscripts show absolute accuracy-point gains relative to SFT only at the same budget.</figcaption>
+          </figure>
+          <aside class="result-callout">
+            <span class="callout-number">34.7%</span>
+            <h3>at a 2,048-token budget</h3>
+            <p>PA-GRPO with β<sub>subtask</sub> = 0.100 reaches 34.7% on AIME24, versus 16.8% for SFT only.</p>
+            <div class="callout-divider"></div>
+            <span class="callout-number small">60.3%</span>
+            <h3>at 8,192 tokens</h3>
+            <p>The same Subtask-aware model reaches 60.3%, versus 41.8% for SFT only at the same budget.</p>
+          </aside>
+        </div>
+
+        <div class="difficulty-block">
+          <div class="difficulty-heading">
+            <div>
+              <p class="eyebrow">Critical-path savings</p>
+              <h3>Harder problems expose more parallel work.</h3>
+            </div>
+            <p>Acceleration stays stable as problems get harder, while the absolute number of tokens moved off the critical path increases. Measured wall-clock speedups are 1.62x on easy, 1.38x on medium, and 1.47x on hard problems.</p>
+          </div>
+
+          <div class="difficulty-chart" aria-label="Generated and critical-path tokens by problem difficulty">
+            <div class="difficulty-row">
+              <span>Easy</span>
+              <div class="bar-track"><i class="total" style="width:42.3%"></i><i class="latency" style="width:24.9%"></i></div>
+              <strong>1.70x</strong>
+              <small>8.8k saved</small>
+            </div>
+            <div class="difficulty-row">
+              <span>Medium</span>
+              <div class="bar-track"><i class="total" style="width:73.2%"></i><i class="latency" style="width:42.1%"></i></div>
+              <strong>1.74x</strong>
+              <small>15.6k saved</small>
+            </div>
+            <div class="difficulty-row">
+              <span>Hard</span>
+              <div class="bar-track"><i class="total" style="width:100%"></i><i class="latency" style="width:57.7%"></i></div>
+              <strong>1.73x</strong>
+              <small>21.3k saved</small>
+            </div>
+            <div class="bar-legend">
+              <span><i class="dot amber"></i>total generated tokens</span>
+              <span><i class="dot ink"></i>longest path</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="benchmark-block">
+          <div class="benchmark-heading">
+            <p class="eyebrow">Benchmark coverage</p>
+            <h3>Competitive accuracy with an 8B model.</h3>
+            <p>Best reported PA-GRPO results across the evaluated settings.</p>
+          </div>
+          <div class="benchmark-grid" aria-label="Best reported benchmark accuracies">
+            <div><span>AIME24</span><strong>78.2</strong></div>
+            <div><span>AIME25</span><strong>70.6</strong></div>
+            <div><span>AMC</span><strong>97.5</strong></div>
+            <div><span>Math500</span><strong>94.6</strong></div>
+            <div class="average"><span>Best average</span><strong>84.7</strong></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="paper-cta" aria-labelledby="paper-title">
+      <div class="page-width paper-cta-inner">
+        <div>
+          <p class="eyebrow">Read the full paper</p>
+          <h2 id="paper-title">Parason: Revealing Subtask- and Trial Parallelism in LLM Reasoning</h2>
+        </div>
+        <a class="button button-paper" href="main.pdf" target="_blank" rel="noreferrer">Open PDF</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="page-width">
+      <span>Parason</span>
+      <span>Anonymous NeurIPS 2026 submission</span>
+    </div>
+  </footer>
+</body>
+</html>
