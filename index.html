@@ -19,6 +19,7 @@
     <nav class="site-nav" aria-label="Primary navigation">
       <a href="#idea">Idea</a>
       <a href="#method">Method</a>
+      <a href="#demo">Demo</a>
       <a href="#results">Results</a>
     </nav>
     <a class="paper-link" href="main.pdf" target="_blank" rel="noreferrer">Read paper</a>
@@ -205,6 +206,53 @@
             <div class="flow-line" aria-label="Decode, parse, dispatch, merge">
               <span>Decode</span><i></i><span>Parse</span><i></i><span>Dispatch</span><i></i><span>Merge</span>
             </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section demo" id="demo" aria-labelledby="demo-title">
+      <div class="page-width">
+        <div class="section-intro">
+          <p class="eyebrow">Live run</p>
+          <h2 id="demo-title">Same token rate, half the wall clock.</h2>
+          <p>A single AIME24 problem decoded twice at an identical 749.6 tok/s. The sequential trace spends every token on one critical path; Parason spawns its threads at <code>&lt;/Outlines&gt;</code> and only pays for the longest one.</p>
+        </div>
+
+        <figure class="demo-figure">
+          <video
+            class="demo-video"
+            src="assets/parason-demo.mp4"
+            poster="assets/parason-demo-poster.jpg"
+            width="960"
+            height="540"
+            controls
+            loop
+            muted
+            playsinline
+            preload="metadata"
+            aria-describedby="demo-caption">
+            Your browser cannot play this video.
+            <a href="assets/parason-demo.mp4">Download the demo (MP4)</a>.
+          </video>
+          <figcaption id="demo-caption">AIME24 problem 1, answer 204. Both runs share one wall clock at the same decoding rate; the parallel run merges at 5.2s while the sequential run is still decoding at 9.8s.</figcaption>
+        </figure>
+
+        <div class="demo-stats" aria-label="Demo run summary">
+          <div>
+            <span>Sequential tokens</span>
+            <strong>7,496</strong>
+            <small>one decoder, every token on the critical path</small>
+          </div>
+          <div>
+            <span>Parallel critical path</span>
+            <strong>3,896</strong>
+            <small>longest thread, 6,775 tokens of total work</small>
+          </div>
+          <div class="demo-stat-headline">
+            <span>Wall clock</span>
+            <strong>1.9x</strong>
+            <small>5.2s to merge versus 9.8s to finish</small>
           </div>
         </div>
       </div>

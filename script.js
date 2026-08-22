@@ -127,6 +127,23 @@ const chartObserver = new IntersectionObserver((entries) => {
 
 chartObserver.observe(difficultyChart);
 
+const demoVideo = document.querySelector(".demo-video");
+const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+if (demoVideo && !prefersReducedMotion.matches) {
+  const videoObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.play().catch(() => {});
+      } else {
+        entry.target.pause();
+      }
+    });
+  }, { threshold: 0.45 });
+
+  videoObserver.observe(demoVideo);
+}
+
 const navLinks = [...document.querySelectorAll(".site-nav a")];
 const sections = navLinks
   .map((link) => document.querySelector(link.getAttribute("href")))
